@@ -1,0 +1,4 @@
+Please enter a string:
+Received: hello
+Safe input completed.
+Exit status: 0

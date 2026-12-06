@@ -1,0 +1,22 @@
+
+Elf file type is EXEC (Executable file)
+Entry point 0x8048d0a
+There are 6 program headers, starting at offset 52
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x000000 0x08048000 0x08048000 0xa07d9 0xa07d9 R E 0x1000
+  LOAD           0x0a0f44 0x080e9f44 0x080e9f44 0x0103c 0x023c0 RW  0x1000
+  NOTE           0x0000f4 0x080480f4 0x080480f4 0x00044 0x00044 R   0x4
+  TLS            0x0a0f44 0x080e9f44 0x080e9f44 0x00010 0x00028 R   0x4
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x10
+  GNU_RELRO      0x0a0f44 0x080e9f44 0x080e9f44 0x000bc 0x000bc R   0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .note.ABI-tag .note.gnu.build-id .rel.plt .init .plt .text __libc_freeres_fn __libc_thread_freeres_fn .fini .rodata __libc_subfreeres __libc_atexit __libc_thread_subfreeres .eh_frame .gcc_except_table 
+   01     .tdata .init_array .fini_array .jcr .data.rel.ro .got .got.plt .data .bss __libc_freeres_ptrs 
+   02     .note.ABI-tag .note.gnu.build-id 
+   03     .tdata .tbss 
+   04     
+   05     .tdata .init_array .fini_array .jcr .data.rel.ro .got 

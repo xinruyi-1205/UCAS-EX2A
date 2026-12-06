@@ -1,0 +1,5 @@
+NX protection demonstration.
+Please enter a string:
+Received: hello
+Program completed safely.
+Exit status: 0

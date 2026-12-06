@@ -1,0 +1,13 @@
+Breakpoint 1 at 0x11d9: file stack_demo.c, line 5.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, process_input (input=0x7ffd27f671ca "hello") at stack_demo.c:5
+5	{
+#0  process_input (input=0x7ffd27f671ca "hello") at stack_demo.c:5
+#1  0x000061c3aa4032a6 in handle_request (input=0x7ffd27f671ca "hello") at stack_demo.c:23
+#2  0x000061c3aa403308 in main (argc=2, argv=0x7ffd27f66378) at stack_demo.c:36
+Stack frame demonstration.
+Handling request...
+Received: hello
+[Inferior 1 (process 18069) exited normally]

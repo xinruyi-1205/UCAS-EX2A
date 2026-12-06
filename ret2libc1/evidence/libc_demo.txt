@@ -1,0 +1,8 @@
+	linux-vdso.so.1 (0x000077ee0e1b5000)
+	libsystemd.so.0 => /usr/lib/x86_64-linux-gnu/libsystemd.so.0 (0x000077ee0d4ec000)
+	libselinux.so.1 => /usr/lib/x86_64-linux-gnu/libselinux.so.1 (0x000077ee0e173000)
+	libgcc_s.so.1 => /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000077ee0e145000)
+	libm.so.6 => /usr/lib/x86_64-linux-gnu/libm.so.6 (0x000077ee0d3c6000)
+	libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x000077ee0d000000)
+	/lib64/ld-linux-x86-64.so.2 (0x000077ee0e1b7000)
+	libpcre2-8.so.0 => /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000077ee0d31a000)
