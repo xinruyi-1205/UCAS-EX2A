@@ -1,0 +1,7 @@
+ret2text        14 records    sha256 OK    saved exit=0
+ret2shellcode   10 records    sha256 OK    saved exit=0
+ret2syscall      8 records    sha256 OK    saved exit=0
+ret2libc1        9 records    sha256 OK    saved exit=0
+ret2libc2        7 records    sha256 OK    saved exit=0
+advanced         7 records    independent demo
+Total: 55 records, 5 sample checksums verified

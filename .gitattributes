@@ -1,0 +1,7 @@
+# Preserve the bytes covered by checksums, including on Windows checkouts.
+*/evidence/*.txt -text
+*/defense/*.c -text
+verification/*.c text eol=lf
+verification/*.py text eol=lf
+verification/results/* text eol=lf
+verification/logs/* text eol=lf

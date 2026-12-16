@@ -1,130 +1,53 @@
-# UCAS-EX2A：ROP 安全分析与防护研究
+# UCAS-EX2A · 栈内存安全与 SROP 案例分析
 
-## 一、项目简介
+中国科学院大学《软件与系统安全》实验 2A ｜ 陈新
 
-本项目是中国科学院大学《软件与系统安全》课程实验2A，主要围绕缓冲区溢出、ROP 技术原理、ELF 二进制文件分析及系统安全防护机制开展实验研究。
+[实验报告（公开版 PDF）](docs/EX2A_report.pdf) · [实测日志与案例摘要（120 秒，无声字幕）](docs/EX2A_play.mp4) · [逐项测试结果](verification/results/matrix.csv) · [原始输出](verification/results/runs.json)
 
-### 学生信息
+本仓库保存五个课程样本的基础分析记录和四个独立防护程序的测试。报告第 10–14 页另行整理了 smallest 的 SROP 案例。课堂要求的 4～5 种基础 ROP 利用缺少完整的复现记录。原始材料来自 Ubuntu / WSL2，补测环境为 Debian 13 x86_64。公开版报告省略个人信息页眉和原始终端截图附录。
 
-- 姓名：陈新
-- 学校：中国科学院大学
-- 班级：计算机708班
-- 专业：计算机应用技术
-- 课程：软件与系统安全
-- 实验编号：EX2A
+## 进阶案例的证据
 
-## 二、实验环境
+根据《基于栈溢出的 SROP 原理分析与验证》（2026 年 12 月，文件顺序第 15–16 张），较早尝试在首次目录请求后中止，后续记录显示目录、用户身份与短文本三项连续响应。报告据此分析交互是否成功。归档中的 105 组防护测试不包含该案例，本次未重新执行该案例。
 
-| 工具 | 版本或环境 |
-|---|---|
-| 操作系统 | Ubuntu（WSL2） |
-| GCC | 15.2.0 |
-| GDB | 17.1 |
-| Python | 3.14.4 |
-| Git | 2.53.0 |
-| glibc | 2.43（系统默认环境） |
-| strace | 6.19 |
-| 二进制分析工具 | checksec、readelf、objdump、nm |
+## 输入测试的主要发现
 
-## 三、实验内容
+只看退出码会漏掉截断。对 100 个 A，nx_demo 返回 0，却只回显 99 个 A。新增的 strict_line 在达到 99 字节后继续检查记录是否结束，对相同的 100 字节输入返回 1。
 
-### 3.1 ret2text
+| 独立程序 | 测试数 | 完整回显 | 明确拒绝 | 不完整回显且返回 0 |
+|---|---:|---:|---:|---:|
+| [stack_demo](advanced/defense/stack_demo.c) | 15 | 5 | 10 | 0 |
+| [safe_input](ret2text/defense/safe_input.c) | 30 | 17 | 13 | 0 |
+| [nx_demo](ret2shellcode/defense/nx_demo.c) | 30 | 21 | 1 | 8 |
+| [strict_line](verification/strict_line.c) | 30 | 21 | 9 | 0 |
+| 合计 | 105 | 64 | 33 | 8 |
 
-- ELF 文件结构与安全保护机制分析
-- 输入安全问题分析
-- 安全输入程序设计
-- 输入边界防护验证
+每个程序都测了 11 种 ASCII 长度和 4 种 UTF-8 长度。stack_demo 只用命令行参数，另外三个程序分别比较带换行和直接读到文件结束的情况。测试不覆盖任意字节流、多行输入或所有编码组合。
 
-### 3.2 ret2shellcode
+## 在本地复核
 
-- ELF 文件及内存段权限分析
-- NX 安全保护机制研究
-- 可执行栈与不可执行栈对照
-- 安全防护程序设计与验证
+在 Linux 的仓库根目录使用 Python 3.10 或更高版本及 GCC。本次使用 Python 3.12.16 和 GCC 14.2.0。两条命令均不执行仓库内已有的二进制文件。
 
-### 3.3 ret2syscall
+```sh
+python3 verification/audit.py
+python3 verification/check.py
+```
 
-- 静态链接程序分析
-- Linux 系统调用原理研究
-- strace 系统调用观察
-- 正常输入测试
+1. 第一条命令核对 55 份原始文本、五个样本的 SHA-256 和保存的退出状态。原始记录的校验清单为 [records.sha256](verification/results/records.sha256)。
+2. 第二条在临时目录编译四个防护程序，更新 [环境和源码校验值](verification/results/environment.json)、[结果表](verification/results/matrix.csv) 和 [标准输出及错误输出](verification/results/runs.json)。如需逐项比较，请先备份这三个文件。
+3. 输出中的 FULL 表示完整回显，REJECT 表示拒绝，PARTIAL 表示回显与输入不一致。预期包含 nx_demo 的 8 次截断。因此 105/105 表示行为与预测一致，不能解释为全部输入均安全。
 
-### 3.4 ret2libc1
+[首轮判定](verification/logs/initial.log) 把 safe_input 的完成提示计入回显，导致 17 组误判。[最终判定](verification/logs/final.log) 去除了固定提示。两份记录都保留供复查，详见报告第 9 页。
 
-- 动态链接机制分析
-- libc 共享库依赖分析
-- 二进制安全保护机制分析
-- 正常输入测试
+## 原始证据
 
-### 3.5 ret2libc2
+| 目录 | 文本记录数 | 内容 |
+|---|---:|---|
+| [ret2text](ret2text/evidence/) | 14 | ELF 与独立安全输入测试 |
+| [ret2shellcode](ret2shellcode/evidence/) | 10 | 栈权限与 NX 对照 |
+| [ret2syscall](ret2syscall/evidence/) | 8 | 静态链接样本与独立系统调用观察 |
+| [ret2libc1](ret2libc1/evidence/) | 9 | 动态链接和共享库记录 |
+| [ret2libc2](ret2libc2/evidence/) | 7 | 动态段与普通运行记录 |
+| [advanced](advanced/evidence/) | 7 | 独立程序的正常调用链与输入边界 |
 
-- ELF 动态链接结构分析
-- 内存段权限分析
-- 安全保护机制检测
-- 正常输入测试
-
-### 3.6 进阶研究：Stack Pivoting 安全原理
-
-- 函数调用与栈帧组织机制
-- GDB 正常函数调用链观察
-- PIE 与 ASLR 地址随机化现象分析
-- 输入长度与边界防护测试
-- 控制流安全及纵深防御研究
-
-## 四、本地实验目录结构
-
-| 目录 | 内容 |
-|---|---|
-| ret2text/ | 基础案例分析与安全输入防护 |
-| ret2shellcode/ | NX 防护对照研究 |
-| ret2syscall/ | 系统调用原理研究 |
-| ret2libc1/ | libc 共享库研究 |
-| ret2libc2/ | 动态链接安全分析 |
-| advanced/ | 进阶安全研究 |
-| defense/ | 各案例中的防护实验源码 |
-| evidence/ | 各案例中的实验记录 |
-
-完整本地实验材料随课程作业提交，公开仓库仅包含适合公开的文件。
-
-## 五、安全保护机制对比
-
-| 实验案例 | RELRO | Canary | NX | PIE |
-|---|---|---|---|---|
-| ret2text | Partial | No | Yes | No |
-| ret2shellcode | Partial | No | No | No |
-| ret2syscall | Partial | No | Yes | No |
-| ret2libc1 | Partial | No | Yes | No |
-| ret2libc2 | Partial | No | Yes | No |
-| stack_demo | Full | Yes | Yes | Yes |
-
-## 六、防护实验源码
-
-- ret2text/defense/safe_input.c：安全输入及长度检查。
-- ret2shellcode/defense/nx_demo.c：NX 防护对照程序。
-- advanced/defense/stack_demo.c：函数调用及输入边界防护程序。
-
-## 七、实验成果
-
-- 完成五个基础案例的安全分析与正常运行测试。
-- 完成三个安全防护对照程序。
-- 完成进阶栈帧分析与输入边界防护研究。
-- 收集55份本地实验记录。
-- 整理实验报告及三分钟实验截图演示视频。
-- 建立公开 GitHub 仓库。
-
-## 八、实验总结与局限性
-
-通过本次实验，加深了对 ELF 文件结构、Linux 虚拟内存、动态链接、系统调用及二进制安全保护机制的理解。
-
-实验目前主要完成安全分析、正常运行测试和防护对照验证，尚未完成全部 ROP 利用复现。实验报告如实记录实际完成情况。
-
-## 九、参考资料
-
-- 《软件与系统安全》课程讲义
-- CTF-Wiki
-- GNU GDB Documentation
-- GCC Documentation
-
-## 十、声明
-
-本项目仅用于课程学习、安全原理研究及防护实验。所有实验均在本地教学环境中开展。
+[原始记录检查日志](verification/logs/audit.log) 仅确认随附文件和记录匹配。视频前 100 秒为日志摘录和结果统计，后 20 秒为原案例记录摘要，未展示实时操作。

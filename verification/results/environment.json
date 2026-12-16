@@ -1,0 +1,24 @@
+{
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "machine": "x86_64",
+  "python": "3.12.16",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-fstack-protector-strong",
+    "-D_FORTIFY_SOURCE=2",
+    "-fPIE",
+    "-pie",
+    "-Wl,-z,relro,-z,now"
+  ],
+  "sha256": {
+    "advanced/defense/stack_demo.c": "cf321f82703c077236af244713d90055456400b939eb0fb284cfedd62254adda",
+    "ret2text/defense/safe_input.c": "c075d1bed779a8c4b009f2b8b03c1a2cb7a732a7fbceed9cfff058cb3b07a4be",
+    "ret2shellcode/defense/nx_demo.c": "202db0658aa3949caad5d79f5bbdabfe548678df35082a0597ed30a0ea395d36",
+    "verification/strict_line.c": "af2bd9a8cc484aa12274796ff0249d032e72695b308bcc6de9a171a7d3ab8106"
+  }
+}
