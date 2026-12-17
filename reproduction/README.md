@@ -14,6 +14,8 @@
 
 五条链随后在原生 Ubuntu/WSL2 内核上由学习者实际执行通过。环境：Windows Terminal 中的 Ubuntu WSL2 x86_64，运行归档原始 32 位 ELF；`ldd --version` 为 `Ubuntu GLIBC 2.43-2ubuntu2.7`，Python 3.14.4，`pwntools 4.15.1`。逐案例终端截图和转录结果见 [`evidence/native/`](evidence/native/)。
 
+最终演示视频为三段式（共 4 分 22 秒）：前篇保留原归档/防护记录 12 页；中篇 10 页为结构化 ROP 日志回放；续篇 7 页为原生 WSL2 复验，直接嵌入 `evidence/native/` 中五张当次终端截图并说明 NX 对比，没有把结构化日志声称为原生录屏。
+
 | 样本 | 原生启动方式 | 交互实测要点 | 子进程退出码 |
 |---|---|---|---:|
 | ret2text | 默认 | 交互 shell 执行 `echo HELLO_FROM_MY_RET2TEXT`、`pwd`、`whoami`、`exit`，返回标记、源码路径、`chenxin` | interactive EOF |
