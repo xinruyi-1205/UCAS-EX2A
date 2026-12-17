@@ -1,0 +1,6 @@
+Something surprise here, but I don't think it will work.
+What do you think ?/bin/sh: 0: can't access tty; job control turned off
+$ ROP_REPRO_OK_ret2libc2
+$ /
+$ 42
+$ 

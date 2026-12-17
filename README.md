@@ -1,6 +1,25 @@
-# UCAS-EX2A · 栈内存安全与 SROP 案例分析
+# UCAS-EX2A · 栈溢出与 ROP 利用复现
 
 中国科学院大学《软件与系统安全》实验 2A ｜ 陈新
+
+## 最终提交版：五条 ROP 利用复现
+
+[最终报告 PDF（31 页）](docs/EX2A_report.pdf) · [Word 文档](docs/EX2A_report.docx) · [演示视频（3 分 26 秒）](docs/EX2A_play.mp4) · [复现源码与取证记录](reproduction/) · [五项结果总表](reproduction/evidence/summary.json)
+
+在原始归档复核、输入边界与防护实验的基础上，最终提交版新增对课堂给出的五个原始 32 位 ELF 的受控利用。原始目标文件的 SHA-256 执行前后不变；每条链取得交互后发送 `echo` 标记、`pwd` 与 `echo $((6*7))`，分别返回对应标记、`/` 与 `42`。
+
+| 样本 | payload | 利用要点 | 结果 |
+|---|---:|---|---|
+| ret2text | 116 B | 返回至 `0x0804863a` 的 `mov [esp], "/bin/sh"; call system@plt` 序列 | PASS |
+| ret2shellcode | 116 B | 自行编写 25 字节 `execve("/bin/sh", ...)` shellcode；`strncpy` 写入 buf2 后返回执行 | PASS |
+| ret2syscall | 144 B | 静态程序中三组 pop gadget 设置 `eax=11, ebx=/bin/sh, ecx=edx=0`，随后 `int 0x80` | PASS |
+| ret2libc1 | 124 B | 返回 `system@plt=0x08048460`，手工布置 `[esp]` 占位返回槽与 `[esp+4]=0x08048720` 参数 | PASS |
+| ret2libc2 | 136 B | ROP 二次调用 `gets(0x0804a080)` 写入 `/bin/sh`，以 `pop ebx; ret` 平衡栈后进入 `system(buf2)` | PASS |
+
+- [利用脚本与 README](reproduction/README.md)：统一的 [payload 定义](reproduction/payloads.py)、五个 `exp_*.py`、取证采集器和逐案例原始记录。`ret2libc1` 多一个 `ret` 的对照布局与 `ret2libc2 direct` 方案也在同一环境下通过。
+- **实测环境**：五条利用在 Windows 主机的 Qiling 1.4.6 / Unicorn 2.1.4 x86-32 用户态模拟环境中采集；guest 库为 Ubuntu 18.04 i386 glibc 2.27，guest `/bin/sh` 为 Debian dash i386 0.5.8-2.10。原始 ELF 字节和 payload 未被模拟适配改写。环境与三处取证适配集中说明于最终报告第 17 页及[复现说明](reproduction/README.md)。
+- **范围**：归档提供了前五种利用的样本，已完成并达到课程 4～5 种的要求；`ret2libc3` 所需的独立 ELF 与配套 `libc.so.6` 未随归档提供，没有计入。smallest 的 SROP 仍作为对已有汇报材料的案例分析，不并入这五条原始 ELF 的实测。
+- 报告第 16–25 页逐条记录利用思路、覆盖布局、实测寄存器/栈状态、交互响应及适用条件；视频下篇为对应的 10 页日志回放。
 
 ## 输入边界与完整性测试
 
@@ -12,13 +31,13 @@
 |---|---|
 | 防护研究 PDF 和 Word | 节选自 31 页课程报告的第 5–9 页，保留原章节编号，移除含个人信息的页眉。 |
 | 实验视频节选 | 取自 3 分 26 秒课程视频的前 1 分 40 秒，保留画面原编号 01–10。 |
-| [原公开报告](docs/EX2A_report.pdf) 与 [原公开视频](docs/EX2A_play.mp4) | 报告共 15 页。视频长 3 分 30 秒，下方时间表和进阶案例索引均对应此视频。 |
+| [历史公开报告](docs/archive/EX2A_report_public_15p.pdf) 与 [历史公开视频](docs/archive/EX2A_play_public_3m30.mp4) | 初次公开版报告共 15 页，视频长 3 分 30 秒；两份历史版本归档在 `docs/archive/`，下方时间表与进阶案例索引仍对应这份历史视频。 |
 
-原始记录来自 Ubuntu / WSL2，防护补测环境为 Debian 13 x86_64。进阶案例基于已有汇报材料整理，单独列在原公开报告第 10–14 页。
+原始记录来自 Ubuntu / WSL2，防护补测环境为 Debian 13 x86_64。进阶案例基于已有汇报材料整理，单独列在报告第 10–14 页。
 
-## 原公开视频索引（3 分 30 秒）
+## 历史公开视频索引（3 分 30 秒）
 
-公开版共 42 个画面，每 5 秒切换一次。视频将原始终端截图与补测日志放在一起，遮挡了终端用户名、主机名和个人目录。画面中的附录图号对应课程提交版报告。
+归档的公开版共 42 个画面，每 5 秒切换一次。视频将原始终端截图与补测日志放在一起，遮挡了终端用户名、主机名和个人目录。画面中的附录图号对应报告。
 
 | 时间 | 内容 |
 |---|---|
@@ -74,4 +93,4 @@ python3 verification/check.py
 | [ret2libc2](ret2libc2/evidence/) | 7 | 动态段与普通运行记录 |
 | [advanced](advanced/evidence/) | 7 | 独立程序的正常调用链与输入边界 |
 
-[原始记录检查日志](verification/logs/audit.log) 仅确认随附文件和记录匹配。视频采用原始截图与日志回放，最后 20 秒依据原汇报材料整理。
+[原始记录检查日志](verification/logs/audit.log) 仅确认随附文件和记录匹配。历史公开视频采用原始截图与日志回放，最后 20 秒依据原汇报材料整理；最终提交视频为原有 12 页内容加上新增 ROP 实测下篇。

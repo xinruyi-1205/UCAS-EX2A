@@ -1,0 +1,6 @@
+RET2LIBC >_<
+/bin/sh: 0: can't access tty; job control turned off
+$ ROP_VARIANT_OK_ret2libc1_extra_ret
+$ /
+$ 42
+$ 

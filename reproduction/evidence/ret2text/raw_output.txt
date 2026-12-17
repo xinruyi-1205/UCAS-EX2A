@@ -1,0 +1,6 @@
+There is something amazing here, do you know anything?
+Maybe I will tell you next time !/bin/sh: 0: can't access tty; job control turned off
+$ ROP_REPRO_OK_ret2text
+$ /
+$ 42
+$ 

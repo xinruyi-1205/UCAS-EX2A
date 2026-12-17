@@ -1,0 +1,116 @@
+[
+  {
+    "case": "ret2text",
+    "result": "PASS",
+    "target": "ret2text/ret2text",
+    "target_sha256_before": "edf54bc12bb24c98527541034f447569b432e49433f386ec066b9c8b9435e2c5",
+    "target_sha256_after": "edf54bc12bb24c98527541034f447569b432e49433f386ec066b9c8b9435e2c5",
+    "target_unchanged": true,
+    "payload_len": 116,
+    "payload_sha256": "8729947b90fe88c5d142a688be03b841e7ec89553741c42b4fa42bcc0c8f3574",
+    "emulator": "Qiling 1.4.6 / Unicorn 2.1.4, x86_32 user mode; guest libc 2.27 (Ubuntu GLIBC 2.27-3ubuntu1)",
+    "run_status": "guest_exit(0)",
+    "error": null,
+    "elapsed_seconds": 0.822,
+    "emulator_shims": [],
+    "checks": {
+      "marker_echoed": true,
+      "arithmetic_42_returned": true,
+      "pwd_root_returned": true,
+      "status": "guest_exit(0)",
+      "error": null
+    }
+  },
+  {
+    "case": "ret2shellcode",
+    "result": "PASS",
+    "target": "ret2shellcode/ret2shellcode",
+    "target_sha256_before": "ef0b9645c0c5609d88865f831bf2deeb3ab96348ef48fe369f14c8725b17152d",
+    "target_sha256_after": "ef0b9645c0c5609d88865f831bf2deeb3ab96348ef48fe369f14c8725b17152d",
+    "target_unchanged": true,
+    "payload_len": 116,
+    "payload_sha256": "195944ecd4c103855ae2c413231eea9cee71e53bbca267c69ca2c87b0d6ff42b",
+    "emulator": "Qiling 1.4.6 / Unicorn 2.1.4, x86_32 user mode; guest libc 2.27 (Ubuntu GLIBC 2.27-3ubuntu1)",
+    "run_status": null,
+    "error": null,
+    "elapsed_seconds": 0.254,
+    "emulator_shims": [
+      "PT_GNU_STACK=RWE -> READ_IMPLIES_EXEC; buf2 page 0x0804a000 set RWX"
+    ],
+    "checks": {
+      "marker_echoed": true,
+      "arithmetic_42_returned": true,
+      "pwd_root_returned": true,
+      "status": null,
+      "error": null
+    }
+  },
+  {
+    "case": "ret2syscall",
+    "result": "PASS",
+    "target": "ret2syscall/rop",
+    "target_sha256_before": "d0886c2165237b999c74266dae44eeb1e206c7f4deeb25687b20e95b830d86fe",
+    "target_sha256_after": "d0886c2165237b999c74266dae44eeb1e206c7f4deeb25687b20e95b830d86fe",
+    "target_unchanged": true,
+    "payload_len": 144,
+    "payload_sha256": "93fa9b35dc9c6c04e3817f1ee18c8c4706aefb7a54cdde6b774bbba5b6f8ddae",
+    "emulator": "Qiling 1.4.6 / Unicorn 2.1.4, x86_32 user mode; guest libc 2.27 (Ubuntu GLIBC 2.27-3ubuntu1)",
+    "run_status": null,
+    "error": null,
+    "elapsed_seconds": 0.133,
+    "emulator_shims": [
+      "execve(path, NULL, NULL) normalized to a one-element argv for Qiling's loader"
+    ],
+    "checks": {
+      "marker_echoed": true,
+      "arithmetic_42_returned": true,
+      "pwd_root_returned": true,
+      "status": null,
+      "error": null
+    }
+  },
+  {
+    "case": "ret2libc1",
+    "result": "PASS",
+    "target": "ret2libc1/ret2libc1",
+    "target_sha256_before": "c5603c89e49279a685d515b16721a7a219e8c4b99884aa6ae1a7899619389344",
+    "target_sha256_after": "c5603c89e49279a685d515b16721a7a219e8c4b99884aa6ae1a7899619389344",
+    "target_unchanged": true,
+    "payload_len": 124,
+    "payload_sha256": "df2535610d7887c6c86e7f7741f68fd81e3863e97378960409960d624d849e24",
+    "emulator": "Qiling 1.4.6 / Unicorn 2.1.4, x86_32 user mode; guest libc 2.27 (Ubuntu GLIBC 2.27-3ubuntu1)",
+    "run_status": "guest_exit(0)",
+    "error": null,
+    "elapsed_seconds": 0.384,
+    "emulator_shims": [],
+    "checks": {
+      "marker_echoed": true,
+      "arithmetic_42_returned": true,
+      "pwd_root_returned": true,
+      "status": "guest_exit(0)",
+      "error": null
+    }
+  },
+  {
+    "case": "ret2libc2",
+    "result": "PASS",
+    "target": "ret2libc2/ret2libc2",
+    "target_sha256_before": "dbad0d8698945060f287b6ffc685c6bb9802a6da04064e22af94771fad08b238",
+    "target_sha256_after": "dbad0d8698945060f287b6ffc685c6bb9802a6da04064e22af94771fad08b238",
+    "target_unchanged": true,
+    "payload_len": 136,
+    "payload_sha256": "de10eaa54c9cfe42b0a6c6b6558890a69fb444461ffc52854f5a2cbae3cdf5bc",
+    "emulator": "Qiling 1.4.6 / Unicorn 2.1.4, x86_32 user mode; guest libc 2.27 (Ubuntu GLIBC 2.27-3ubuntu1)",
+    "run_status": "guest_exit(0)",
+    "error": null,
+    "elapsed_seconds": 0.388,
+    "emulator_shims": [],
+    "checks": {
+      "marker_echoed": true,
+      "arithmetic_42_returned": true,
+      "pwd_root_returned": true,
+      "status": "guest_exit(0)",
+      "error": null
+    }
+  }
+]

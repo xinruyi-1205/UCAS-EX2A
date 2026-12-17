@@ -1,0 +1,7 @@
+This time, no system() and NO SHELLCODE!!!
+What do you plan to do?
+/bin/sh: 0: can't access tty; job control turned off
+$ ROP_REPRO_OK_ret2syscall
+$ /
+$ 42
+$ 

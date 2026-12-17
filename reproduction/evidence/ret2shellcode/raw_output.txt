@@ -1,0 +1,6 @@
+No system for you this time !!!
+bye bye ~/bin//sh: 0: can't access tty; job control turned off
+$ ROP_REPRO_OK_ret2shellcode
+$ /
+$ 42
+$ 
