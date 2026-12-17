@@ -2,9 +2,9 @@
 
 中国科学院大学《软件与系统安全》实验 2A ｜ 陈新
 
-## 最终提交版：五条 ROP 利用复现
+## 最终提交版：从五条基础链到八条原生 ROP
 
-[最终报告 PDF（32 页）](docs/EX2A_report.pdf) · [Word 文档](docs/EX2A_report.docx) · [演示视频（4 分 22 秒）](docs/EX2A_play.mp4) · [复现源码与取证记录](reproduction/) · [结构化结果总表](reproduction/evidence/summary.json) · [原生复验截图与转录](reproduction/evidence/native/)
+[最终报告 PDF（37 页）](docs/EX2A_report.pdf) · [Word 文档](docs/EX2A_report.docx) · [演示视频（4 分 54 秒）](docs/EX2A_play.mp4) · [复现源码与取证记录](reproduction/) · [基础五条结构化结果](reproduction/evidence/summary.json) · [基础原生截图](reproduction/evidence/native/) · [高阶加练 README 与证据](reproduction/advanced_rop/)
 
 在原始归档复核、输入边界与防护实验的基础上，最终提交版新增对课堂给出的五个原始 32 位 ELF 的受控利用。原始目标文件的 SHA-256 执行前后不变；每条链取得交互后发送 `echo` 标记、`pwd` 与 `echo $((6*7))`，分别返回对应标记、`/` 与 `42`。
 
@@ -16,12 +16,27 @@
 | ret2libc1 | 124 B | 返回 `system@plt=0x08048460`，手工布置 `[esp]` 占位返回槽与 `[esp+4]=0x08048720` 参数 | PASS |
 | ret2libc2 | 136 B | ROP 二次调用 `gets(0x0804a080)` 写入 `/bin/sh`，以 `pop ebx; ret` 平衡栈后进入 `system(buf2)` | PASS |
 
+### 高阶加练：补齐 ret2libc3、64 位 ret2csu、SROP smallest
+
+在五条基础链之外，又利用公开课程/CTF 练习题独立编写脚本并在原生 WSL2 上完成三项高阶利用：脚本不复制同学代码，三条均保留了当次真实终端截图。
+
+| 高阶样本 | 关键机制 | 原生实测响应 | 退出状态 |
+|---|---|---|---:|
+| `ret2libc3`（32 位第 6 题） | `puts(puts_got)` 泄露真实 libc 地址 → 返回 `_start` 同一进程重开 → 二次溢出到 libc `system("/bin/sh")` | `HELLO_FROM_MY_RET2LIBC3`、源码路径、`chenxin` | shell 退出后占位地址 `-11` |
+| `level5` ret2csu（64 位中级） | `0x40061a` 弹 6 寄存器 + `0x400600` `call [r12+rbx*8]`；三轮 `write` 泄露 → `read` 写 bss → `execve(bss+8,0,0)` | `HELLO_FROM_MY_RET2CSU`、源码路径、`chenxin` | `0` |
+| `smallest` SROP（64 位高级） | 408 B 静态程序仅六条指令；3×`start` 与 1 字节改为 `start+3` 泄栈；两张 **304 B** `SigreturnFrame`、两次精确 **15 B** 触发 `rt_sigreturn`，第一次迁移栈并再读，第二次恢复 `rax=59,rdi="/bin/sh"` 执行 `execve` | `HELLO_FROM_MY_SROP`、源码路径、`chenxin` | `0` |
+
+- 独立脚本：[exp_ret2libc3.py](reproduction/advanced_rop/exp_ret2libc3.py)、[exp_ret2csu.py](reproduction/advanced_rop/exp_ret2csu.py)、[exp_srop_smallest.py](reproduction/advanced_rop/exp_srop_smallest.py)；说明与逐项实测转录见[高阶加练 README](reproduction/advanced_rop/README.md)，原始终端截图在 [`reproduction/advanced_rop/evidence/`](reproduction/advanced_rop/evidence/)。
+- **ret2libc3 实际地址**：泄露 `puts@got=0xf7d1df60`，减 libc `puts` 偏移 `0x7ef60` 得基址 `0xf7c9f000`（页对齐）；`system=0xf7cf2d20`、`/bin/sh=0xf7e6a167`。两次利用在同一进程中完成。
+- **ret2csu 真实排错**：首版轮间只等 0.3 秒时第一轮泄露已正确但后续输出为空、进程被 `-9` 清理；定位为多轮 `read` 的管道时序竞争。改为每轮约 1 秒并用无缓冲时间戳日志逐轮断言重启横幅后稳定通过，payload 逻辑未改。
+- **SROP 一次通过的关键**：先实测 `SigreturnFrame` 长 304 字节；`context.arch='amd64'` 在构造帧之前设置；`frame2.rdi = stack_addr + 0x10 + len(bytes(frame2)) = stack_addr + 0x140` 在最终序列化之前赋值；`b'/bin/sh\0'` 紧贴帧尾；两个触发串都是 `p64(0x4000be)+b'b'*7`，恰好 15 字节，使 `read` 返回值 `rax=15`。
+
 - [利用脚本与 README](reproduction/README.md)：统一的 [payload 定义](reproduction/payloads.py)、五个 `exp_*.py`、取证采集器和逐案例原始记录。`ret2libc1` 多一个 `ret` 的对照布局与 `ret2libc2 direct` 方案也在同一环境下通过。
 - **原生复验（2026-12-17）**：五条链随后由学习者在自己的 Windows Terminal / Ubuntu WSL2 原生内核上逐条实际执行通过。环境为 Ubuntu GLIBC 2.43-2ubuntu2.7、Python 3.14.4、pwntools 4.15.1。结果、启动方式、观察到的标记/路径/用户名、退出码及五张终端截图见[原生证据](reproduction/evidence/native/)与最终报告第 26 页；视频续篇 7 页直接使用这五张当次终端截图，并解释 `ret2shellcode` 的 NX 对比。
 - **新内核上的 ret2shellcode**：默认启动时 `buf2` 所在页为 `rw-p`，返回 `0x0804a080` 会 `SIGSEGV(-11)`；用 `setarch i386 -X` 启用 `READ_IMPLIES_EXEC` 后该页变为 `rwxp`，**同一份 116 B payload 不改任何字节即原生成功，退出码 0**。脚本 `exp_ret2shellcode.py` 已采用该启动方式；另两条 libc 利用的原生退出码 `-11` 发生在 shell 已执行完命令并退出、`system` 返回到故意设置的占位地址之后。详见[复现说明](reproduction/README.md)。
 - **结构化取证环境**：为保存逐指令/寄存器与栈事件，第 16–25 页日志另由 Windows 主机的 Qiling 1.4.6 / Unicorn 2.1.4 x86-32 用户态环境采集；guest 为 Ubuntu 18.04 i386 glibc 2.27 库和 Debian dash i386 0.5.8-2.10。原始 ELF 字节和 payload 未被适配改写；环境与三处适配见报告第 17 页。
-- **范围**：归档提供了前五种利用的样本，已完成并达到课程 4～5 种的要求；`ret2libc3` 所需的独立 ELF 与配套 `libc.so.6` 未随归档提供，没有计入。smallest 的 SROP 仍作为对已有汇报材料的案例分析，不并入这五条原始 ELF 的实测。
-- 报告第 16–25 页逐条记录利用思路、覆盖布局、寄存器/栈状态、交互响应及适用条件，第 26 页汇总原生复验。演示视频共 **4 分 22 秒**：前篇保留原有归档/防护 12 页，结构化的 ROP 日志回放中篇 10 页，原生 WSL2 复验实际终端截图续篇 7 页。
+- **完整范围**：原归档只提供五条基础链的 ELF，已全部原生完成并达到课程 4～5 种的要求。随后另取公开课程/CTF 练习题补齐 `ret2libc3`、64 位 `ret2csu` 与 SROP `smallest`；这三种题目文件不重复纳入本仓库，脚本运行时将对应 ELF 放在当前目录。报告第 10–14 页仍明确把早期 smallest 材料标为原汇报案例分析，而第 29–30 页是后来学习者在自己的环境独立构造并实际运行的结果，两处不混淆。
+- 报告第 16–26 页记录基础五条链、原生复验及 NX 差异；第 **27–31 页**新增高阶 `ret2libc3`、`ret2csu`、SROP 的原理、六轮推演、实测输出与真实排错，总 **37 页**。演示视频共 **4 分 54 秒**：前篇保留原归档/防护 12 页；中篇 10 页为结构化 ROP 日志回放；续篇一 7 页为五条基础链的原生终端截图与 NX 对比；续篇二 4 页为高阶加练，含三条实际终端截图与结果总览。
 
 ## 输入边界与完整性测试
 
