@@ -4,7 +4,7 @@
 
 ## 最终提交版：五条 ROP 利用复现
 
-[最终报告 PDF（31 页）](docs/EX2A_report.pdf) · [Word 文档](docs/EX2A_report.docx) · [演示视频（3 分 26 秒）](docs/EX2A_play.mp4) · [复现源码与取证记录](reproduction/) · [五项结果总表](reproduction/evidence/summary.json)
+[最终报告 PDF（32 页）](docs/EX2A_report.pdf) · [Word 文档](docs/EX2A_report.docx) · [演示视频（3 分 26 秒）](docs/EX2A_play.mp4) · [复现源码与取证记录](reproduction/) · [结构化结果总表](reproduction/evidence/summary.json) · [原生复验截图与转录](reproduction/evidence/native/)
 
 在原始归档复核、输入边界与防护实验的基础上，最终提交版新增对课堂给出的五个原始 32 位 ELF 的受控利用。原始目标文件的 SHA-256 执行前后不变；每条链取得交互后发送 `echo` 标记、`pwd` 与 `echo $((6*7))`，分别返回对应标记、`/` 与 `42`。
 
@@ -17,9 +17,11 @@
 | ret2libc2 | 136 B | ROP 二次调用 `gets(0x0804a080)` 写入 `/bin/sh`，以 `pop ebx; ret` 平衡栈后进入 `system(buf2)` | PASS |
 
 - [利用脚本与 README](reproduction/README.md)：统一的 [payload 定义](reproduction/payloads.py)、五个 `exp_*.py`、取证采集器和逐案例原始记录。`ret2libc1` 多一个 `ret` 的对照布局与 `ret2libc2 direct` 方案也在同一环境下通过。
-- **实测环境**：五条利用在 Windows 主机的 Qiling 1.4.6 / Unicorn 2.1.4 x86-32 用户态模拟环境中采集；guest 库为 Ubuntu 18.04 i386 glibc 2.27，guest `/bin/sh` 为 Debian dash i386 0.5.8-2.10。原始 ELF 字节和 payload 未被模拟适配改写。环境与三处取证适配集中说明于最终报告第 17 页及[复现说明](reproduction/README.md)。
+- **原生复验（2026-12-17）**：五条链随后由学习者在自己的 Windows Terminal / Ubuntu WSL2 原生内核上逐条实际执行通过。环境为 Ubuntu GLIBC 2.43-2ubuntu2.7、Python 3.14.4、pwntools 4.15.1。结果、启动方式、观察到的标记/路径/用户名、退出码及五张终端截图见[原生证据](reproduction/evidence/native/)与最终报告第 26 页。
+- **新内核上的 ret2shellcode**：默认启动时 `buf2` 所在页为 `rw-p`，返回 `0x0804a080` 会 `SIGSEGV(-11)`；用 `setarch i386 -X` 启用 `READ_IMPLIES_EXEC` 后该页变为 `rwxp`，**同一份 116 B payload 不改任何字节即原生成功，退出码 0**。脚本 `exp_ret2shellcode.py` 已采用该启动方式；另两条 libc 利用的原生退出码 `-11` 发生在 shell 已执行完命令并退出、`system` 返回到故意设置的占位地址之后。详见[复现说明](reproduction/README.md)。
+- **结构化取证环境**：为保存逐指令/寄存器与栈事件，第 16–25 页日志另由 Windows 主机的 Qiling 1.4.6 / Unicorn 2.1.4 x86-32 用户态环境采集；guest 为 Ubuntu 18.04 i386 glibc 2.27 库和 Debian dash i386 0.5.8-2.10。原始 ELF 字节和 payload 未被适配改写；环境与三处适配见报告第 17 页。
 - **范围**：归档提供了前五种利用的样本，已完成并达到课程 4～5 种的要求；`ret2libc3` 所需的独立 ELF 与配套 `libc.so.6` 未随归档提供，没有计入。smallest 的 SROP 仍作为对已有汇报材料的案例分析，不并入这五条原始 ELF 的实测。
-- 报告第 16–25 页逐条记录利用思路、覆盖布局、实测寄存器/栈状态、交互响应及适用条件；视频下篇为对应的 10 页日志回放。
+- 报告第 16–25 页逐条记录利用思路、覆盖布局、寄存器/栈状态、交互响应及适用条件，第 26 页汇总原生复验；视频下篇为 10 页结构化日志回放。
 
 ## 输入边界与完整性测试
 
@@ -29,7 +31,7 @@
 
 | 资料 | 对应范围 |
 |---|---|
-| 防护研究 PDF 和 Word | 节选自 31 页课程报告的第 5–9 页，保留原章节编号，移除含个人信息的页眉。 |
+| 防护研究 PDF 和 Word | 节选自课程报告的第 5–9 页，保留原章节编号，移除含个人信息的页眉。 |
 | 实验视频节选 | 取自 3 分 26 秒课程视频的前 1 分 40 秒，保留画面原编号 01–10。 |
 | [历史公开报告](docs/archive/EX2A_report_public_15p.pdf) 与 [历史公开视频](docs/archive/EX2A_play_public_3m30.mp4) | 初次公开版报告共 15 页，视频长 3 分 30 秒；两份历史版本归档在 `docs/archive/`，下方时间表与进阶案例索引仍对应这份历史视频。 |
 
